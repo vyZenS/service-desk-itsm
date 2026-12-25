@@ -1,0 +1,30 @@
+# Entornos virtuales
+venv/
+env/
+.venv/
+
+# Variables de entorno y secretos locales
+.env
+.env.*
+!.env.example
+
+# Base de datos local y respaldos
+db.sqlite3
+*.sql
+respaldo_bd.json
+
+# Archivos estáticos compilados y media subida por usuarios
+staticfiles/
+media/
+
+# Caché de Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# IDEs / Sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

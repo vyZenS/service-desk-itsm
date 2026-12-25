@@ -1,0 +1,150 @@
+{% extends 'dash/base.html' %}
+
+{% block title %}Inicio - Panel de Agente{% endblock %}
+
+{% block content %}
+<div class="container px-4 py-4">
+    <div class="mb-4">
+        <h2 class="fw-bold text-dark m-0">Bienvenido, {{ agente_actual.nom_usuario }} </h2>
+        <p class="text-muted m-0">Aquí tienes un resumen operativo de tu trabajo.</p>
+    </div>
+
+    <!-- Fila 1: KPIs Rápidos -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm border-start border-primary border-4 p-3 h-100">
+                <h6 class="text-muted mb-1 fw-bold">Mis Tickets en Proceso</h6>
+                <h2 class="fw-bold text-dark mb-0">{{ mis_abiertos }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm border-start border-warning border-4 p-3 h-100">
+                <h6 class="text-muted mb-1 fw-bold">Bandeja Sin Asignar</h6>
+                <h2 class="fw-bold text-dark mb-0">{{ sin_asignar }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm border-start border-success border-4 p-3 h-100">
+                <h6 class="text-muted mb-1 fw-bold">Mis Casos Resueltos</h6>
+                <h2 class="fw-bold text-dark mb-0">{{ mis_resueltos }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fila 2: Gráficos Operativos (NUEVO) -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Mis Casos por Prioridad</h6>
+                <div style="position: relative; height: 220px; width: 100%; display: flex; justify-content: center;">
+                    <canvas id="chartPrioridad"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-stopwatch-fill text-danger me-2"></i>Estado del SLA (Mis Casos)</h6>
+                <div style="position: relative; height: 220px; width: 100%; display: flex; justify-content: center;">
+                    <canvas id="chartSLA"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fila 3: Botones de Acción Rápida -->
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3 mb-3 d-inline-block mx-auto">
+                    <i class="bi bi-inboxes fs-2"></i>
+                </div>
+                <h5 class="fw-bold">Bandeja de Tickets</h5>
+                <p class="text-muted small mb-4">Gestiona los casos asignados y toma tickets nuevos.</p>
+                <a href="{% url 'dash_agente' %}" class="btn btn-primary fw-bold w-100 mt-auto">Ir a la Bandeja</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center">
+                <div class="bg-success bg-opacity-10 text-success rounded-circle p-3 mb-3 d-inline-block mx-auto">
+                    <i class="bi bi-journal-plus fs-2"></i>
+                </div>
+                <h5 class="fw-bold">Artículos</h5>
+                <p class="text-muted small mb-4">Crea nuevos manuales o revisa el catálogo.</p>
+                <a href="{% url 'gestion_conocimiento' %}" class="btn btn-outline-success fw-bold w-100 mt-auto">Gestionar Conocimiento</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center">
+                <div class="bg-dark bg-opacity-10 text-dark rounded-circle p-3 mb-3 d-inline-block mx-auto">
+                    <i class="bi bi-graph-up-arrow fs-2"></i>
+                </div>
+                <h5 class="fw-bold">Reportes y Métricas</h5>
+                <p class="text-muted small mb-4">Revisa el rendimiento global y el SLA de la mesa.</p>
+                <a href="{% url 'metricas_agente' %}" class="btn btn-outline-dark fw-bold w-100 mt-auto">Ver Gráficos</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- LIBRERÍA CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // 1. Gráfico de Prioridades
+    const ctxPrio = document.getElementById('chartPrioridad').getContext('2d');
+    
+    const totalPrio = {{ prio_urgente }} + {{ prio_alta }} + {{ prio_media }} + {{ prio_baja }};
+    const dataPrio = totalPrio > 0 ? [{{ prio_urgente }}, {{ prio_alta }}, {{ prio_media }}, {{ prio_baja }}] : [1];
+        
+    // Colores Sólidos Profundos (Sin transparencia)
+    const bgPrio = totalPrio > 0 ? [
+            '#9E0A27', // Urgente: Rojo Granate UTalca
+            '#D48806', // Alta: Mostaza oscuro
+            '#0F52BA', // Media: Azul Zafiro
+            '#5A6B7C'  // Baja: Gris Pizarra
+        ] : ['#495057']; 
+
+    const labelsPrio = totalPrio > 0 ? ['Urgente', 'Alta', 'Media', 'Baja'] : ['Sin tickets asignados'];
+
+    new Chart(ctxPrio, {
+        type: 'doughnut',
+        data: {
+            labels: labelsPrio,
+            datasets: [{
+                data: dataPrio,
+                backgroundColor: bgPrio,
+                borderWidth: 0 // Sin borde para que se vea limpio
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } }, cutout: '70%' }
+    });
+
+    // 2. Gráfico de SLA
+    const ctxSLA = document.getElementById('chartSLA').getContext('2d');
+    
+    const totalSLA = {{ sla_atrasado }} + {{ sla_ok }};
+    const dataSLA = totalSLA > 0 ? [{{ sla_atrasado }}, {{ sla_ok }}] : [1];
+        
+    const bgSLA = totalSLA > 0 ? [
+            '#9E0A27', // Atrasado: Rojo Granate UTalca
+            '#1E7145'  // A tiempo: Verde Bosque
+        ] : ['#495057'];
+
+    const labelsSLA = totalSLA > 0 ? ['Atrasados (Vencidos)', 'A Tiempo'] : ['Sin tickets asignados'];
+
+    new Chart(ctxSLA, {
+        type: 'doughnut',
+        data: {
+            labels: labelsSLA,
+            datasets: [{
+                data: dataSLA,
+                backgroundColor: bgSLA,
+                borderWidth: 0
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } }, cutout: '70%' }
+    });
+});
+</script>
+{% endblock %}

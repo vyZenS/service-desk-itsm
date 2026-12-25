@@ -1,0 +1,97 @@
+{% extends 'dash/base.html' %}
+
+{% block title %}Historial de Chats{% endblock %}
+
+{% block content %}
+<div class="px-4 py-2 d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <!-- Título y descripción -->
+    <div class="mb-3 mb-md-0">
+        <h3 class="fw-bold m-0 text-dark"><i class="bi bi-chat-dots text-primary me-2"></i> Historial de Conversaciones</h3>
+        <p class="text-muted small m-0 mt-1">Revisa los mensajes de tus tickets.</p>
+    </div>
+    
+    <!-- Botones de Filtro -->
+    <div class="btn-group btn-group-sm shadow-sm" role="group">
+        <a href="?filtro=activos" class="btn {% if filtro_actual == 'activos' %}btn-primary text-white{% else %}btn-outline-secondary text-dark{% endif %}">
+            Activos
+        </a>
+        <a href="?filtro=cerrados" class="btn {% if filtro_actual == 'cerrados' %}btn-primary text-white{% else %}btn-outline-secondary text-dark{% endif %}">
+            Cerrados
+        </a>
+        <a href="?filtro=todos" class="btn {% if filtro_actual == 'todos' %}btn-primary text-white{% else %}btn-outline-secondary text-dark{% endif %}">
+            Todos
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="list-group list-group-flush">
+        
+        {% for t in tickets %}
+            {% if request.session.tipo_usuario == 'Agente' %}
+                <a href="{% url 'gestionar_ticket_agente' t.id_ticket %}" class="list-group-item list-group-item-action p-4 border-bottom border-secondary-subtle">
+            {% else %}
+                <a href="{% url 'gestionar_ticket_usuario' t.id_ticket %}" class="list-group-item list-group-item-action p-4 border-bottom border-secondary-subtle">
+            {% endif %}
+            
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center text-white me-3 shadow-sm flex-shrink-0" 
+                        style="width: 50px; height: 50px; background-color: #9E0A27;">
+                        <i class="bi bi-ticket-detailed fs-4"></i>
+                    </div>
+
+                    <div class="flex-grow-1 min-width-0">
+                        <div class="d-flex justify-content-between align-items-baseline mb-1">
+                            <h6 class="fw-bold mb-0 text-truncate text-dark" style="max-width: 70%;">
+                                #{{ t.id_ticket }} - {{ t.titulo_ticket }}
+                            </h6>
+                            
+                            <small class="text-muted text-nowrap ms-2 fw-medium">
+                                {% if t.ultimo_mensaje %}
+                                    <i class="bi bi-clock"></i> {{ t.ultimo_mensaje.fecha_envio|date:"d M, H:i" }}
+                                {% else %}
+                                    <i class="bi bi-calendar3"></i> {{ t.fe_ini_ticket|date:"d M" }}
+                                {% endif %}
+                            </small>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <p class="text-muted mb-0 text-truncate" style="max-width: 80%; font-size: 0.95rem;">
+                                {% if t.ultimo_mensaje %}
+                                    {% if t.ultimo_mensaje.autor.id_usuario == request.session.id_usuario %}
+                                        <i class="bi bi-check2-all text-primary me-1"></i> 
+                                    {% endif %}
+                                    
+                                    {% if t.ultimo_mensaje.archivo_adjunto %}
+                                        <i class="bi bi-paperclip"></i> Archivo adjunto
+                                    {% else %}
+                                        {{ t.ultimo_mensaje.texto|striptags|truncatechars:70 }}
+                                    {% endif %}
+                                {% else %}
+                                    <i class="text-muted">No hay mensajes en este ticket aún.</i>
+                                {% endif %}
+                            </p>
+
+                            <span class="badge badge-state 
+                                {% if t.estado_ticket == 'Abierto' %}badge-state-abierto
+                                {% elif t.estado_ticket == 'En Proceso' %}badge-state-proceso
+                                {% elif t.estado_ticket == 'Resuelto' %}badge-state-resuelto
+                                {% else %}badge-state-cerrado{% endif %}">
+                                {{ t.estado_ticket }}
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+            </a>
+        {% empty %}
+            <div class="p-5 text-center text-muted">
+                <i class="bi bi-chat-square-text fs-1 d-block mb-3 opacity-50"></i>
+                <h5 class="fw-bold text-dark">No tienes conversaciones activas</h5>
+                <p>Cuando envíes o recibas mensajes, aparecerán aquí.</p>
+            </div>
+        {% endfor %}
+
+    </div>
+</div>
+{% endblock %}

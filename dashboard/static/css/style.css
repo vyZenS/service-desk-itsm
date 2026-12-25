@@ -1,0 +1,267 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+/* --- Variables Generales (Rojo Profundo Original) --- */
+:root {
+    --utalca-red: #9E0A27; /* Tu rojo, pero un tono más oscuro y elegante */
+    --utalca-red-hover: #7A081E; 
+    --bg-light: #fcfcfc; 
+    --border-color: #e9ecef;
+    --text-dark: #1a1a1a;
+    --text-muted: #6c757d;
+}
+
+/* --- Sobrescribir el Azul Primary de Bootstrap al Rojo UTalca --- */
+.text-primary { color: var(--utalca-red) !important; }
+.bg-primary { background-color: var(--utalca-red) !important; }
+
+.btn-primary { 
+    background-color: var(--utalca-red) !important; 
+    border-color: var(--utalca-red) !important; 
+}
+.btn-primary:hover {
+    background-color: var(--utalca-red-hover) !important;
+    border-color: var(--utalca-red-hover) !important;
+}
+
+.btn-outline-primary {
+    color: var(--utalca-red) !important;
+    border-color: var(--utalca-red) !important;
+}
+.btn-outline-primary:hover {
+    background-color: var(--utalca-red) !important;
+    color: white !important;
+}
+
+.bg-primary.bg-opacity-10 {
+    background-color: rgba(158, 10, 39, 0.08) !important;
+}
+.border-primary-subtle {
+    border-color: rgba(158, 10, 39, 0.2) !important;
+}
+
+/* --- Layout Base --- */
+body {
+    background-color: var(--bg-light);
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* --- Barra Superior --- */
+.topnav {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--border-color);
+    height: 60px;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    z-index: 1000;
+}
+
+.topnav-brand {
+    font-weight: 700;
+    color: var(--utalca-red);
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* --- Barra Lateral --- */
+.app-container {
+    display: flex;
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+.sidebar {
+    width: 250px;
+    background-color: #ffffff;
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+}
+
+.sidebar a {
+    display: flex;
+    align-items: center;
+    padding: 12px 24px;
+    color: #495057;
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-left: 3px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.sidebar a i {
+    margin-right: 12px;
+    font-size: 1.2rem;
+    color: var(--text-muted);
+}
+
+.sidebar a:hover {
+    background-color: var(--bg-light);
+    color: var(--utalca-red);
+}
+
+.sidebar a.active {
+    background-color: rgba(158, 10, 39, 0.05);
+    color: var(--utalca-red);
+    border-left: 3px solid var(--utalca-red);
+}
+
+.sidebar a.active i {
+    color: var(--utalca-red);
+}
+
+/* --- Contenido Principal --- */
+.main-content {
+    flex-grow: 1;
+    background-color: var(--bg-light);
+    overflow-y: auto;
+    padding: 20px 30px !important;
+}
+
+.mb-4 {
+    margin-bottom: 1.5rem !important;
+}
+
+/* --- Componentes de Tabla --- */
+.nav-pills .nav-link {
+    color: #495057;
+    font-weight: 500;
+    border-radius: 6px;
+    padding: 8px 16px;
+    margin-right: 10px;
+}
+
+.nav-pills .nav-link.active {
+    background-color: var(--utalca-red);
+    color: white;
+}
+
+.card-table {
+    background: white;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03); 
+    overflow: hidden;
+}
+
+.table th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background-color: #ffffff; 
+    font-weight: 600;
+    border-bottom: 2px solid var(--border-color);
+    padding: 15px 10px;
+}
+
+.table td {
+    vertical-align: middle;
+    color: var(--text-dark);
+    font-size: 0.9rem;
+    padding: 12px 10px;
+}
+
+/* --- Badges Semánticos Originales --- */
+.badge-soft-dark { background-color: #f8f9fa; color: #495057; border: 1px solid #dee2e6; }
+.badge-soft-danger { background-color: rgba(158, 10, 39, 0.08); color: var(--utalca-red); border: 1px solid rgba(158, 10, 39, 0.2); }
+.badge-soft-warning { background-color: rgba(253, 126, 20, 0.08); color: #d97706; border: 1px solid rgba(253, 126, 20, 0.2); }
+.badge-soft-success { background-color: rgba(25, 135, 84, 0.08); color: #198754; border: 1px solid rgba(25, 135, 84, 0.2); }
+.badge-soft-info { background-color: rgba(13, 110, 253, 0.05); color: #0d6efd; border: 1px solid rgba(13, 110, 253, 0.2); }
+
+/* --- Cajas y Mensajes --- */
+#caja-mensajes { height: 400px !important; padding: 20px !important; background-color: #fdfdfd; }
+.p-3.rounded-4 { padding: 12px 18px !important; font-size: 0.95rem; box-shadow: 0 2px 5px rgba(0,0,0,0.05) !important; }
+.form-control-lg { padding: 12px 20px !important; font-size: 1rem !important; }
+.btn-primary.shadow-sm { padding: 0 25px !important; }
+
+.bg-login-institucional {
+    background-color: #808080;
+    background-image: linear-gradient(rgba(30, 30, 30, 0.2) 0%, rgba(100, 10, 25, 0.95) 100%), 
+                      url('https://www.utalca.cl/wp-content/uploads//home/forge/www.utalca.cl/htdocs/content/uploads/2020/10/4-1-21.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-blend-mode: normal, luminosity;
+}
+
+/* --- ADAPTACIÓN AUTOMÁTICA MODO OSCURO --- */
+[data-bs-theme="dark"] body, [data-bs-theme="dark"] .app-container, [data-bs-theme="dark"] .main-content {
+    background-color: #121212 !important; color: #f8f9fa !important;
+}
+[data-bs-theme="dark"] .sidebar { background-color: #1a1d20 !important; border-right-color: #2b3035 !important; }
+[data-bs-theme="dark"] .sidebar a { color: #adb5bd !important; }
+[data-bs-theme="dark"] .sidebar a:hover, [data-bs-theme="dark"] .sidebar a.active {
+    background-color: #2b3035 !important; color: #ffffff !important;
+}
+[data-bs-theme="dark"] .user-profile { border-bottom-color: #2b3035 !important; }
+[data-bs-theme="dark"] .table { color: #f8f9fa !important; border-color: #2b3035 !important; }
+[data-bs-theme="dark"] .table thead th { background-color: #1a1d20 !important; color: #adb5bd !important; border-bottom-color: #2b3035 !important; }
+[data-bs-theme="dark"] .table tbody td { background-color: #121212 !important; border-bottom-color: #2b3035 !important; }
+[data-bs-theme="dark"] .btn-white { background-color: #1a1d20 !important; color: #f8f9fa !important; border-color: #2b3035 !important; }
+[data-bs-theme="dark"] .dropdown-menu { background-color: #1a1d20 !important; border-color: #2b3035 !important; }
+[data-bs-theme="dark"] .dropdown-item { color: #adb5bd !important; }
+[data-bs-theme="dark"] .dropdown-item:hover, [data-bs-theme="dark"] .dropdown-item.bg-light { background-color: #2b3035 !important; color: #ffffff !important; }
+[data-bs-theme="dark"] .bg-white { background-color: #1a1d20 !important; }
+[data-bs-theme="dark"] .bg-light { background-color: #2b3035 !important; }
+[data-bs-theme="dark"] .text-dark { color: #f8f9fa !important; }
+[data-bs-theme="dark"] .text-muted, [data-bs-theme="dark"] .text-secondary { color: #adb5bd !important; }
+[data-bs-theme="dark"] .border-secondary-subtle, [data-bs-theme="dark"] .border-bottom { border-color: #2b3035 !important; }
+[data-bs-theme="dark"] .card, [data-bs-theme="dark"] .input-group-text, [data-bs-theme="dark"] .form-control, [data-bs-theme="dark"] .form-select {
+    background-color: #1a1d20 !important; border-color: #2b3035 !important; color: #f8f9fa !important;
+}
+[data-bs-theme="dark"] .form-control:focus, [data-bs-theme="dark"] .form-select:focus { background-color: #2b3035 !important; color: #ffffff !important; }
+[data-bs-theme="dark"] #caja-mensajes { background-color: #1a1d20 !important; }
+[data-bs-theme="dark"] #caja-mensajes .bg-white { background-color: #2b3035 !important; color: #f8f9fa !important; border-color: #343a40 !important; }
+[data-bs-theme="dark"] .badge-soft-dark, [data-bs-theme="dark"] .alert.badge-soft-dark { background-color: #1a1d20 !important; color: #f8f9fa !important; border-color: #343a40 !important; }
+[data-bs-theme="dark"] .btn-outline-dark { color: #adb5bd !important; border-color: #adb5bd !important; }
+[data-bs-theme="dark"] .btn-outline-dark:hover { background-color: #adb5bd !important; color: #121212 !important; }
+[data-bs-theme="dark"] .opacity-75, [data-bs-theme="dark"] .opacity-50 { color: #adb5bd !important; }
+[data-bs-theme="dark"] .modal-content, [data-bs-theme="dark"] .modal-body, [data-bs-theme="dark"] .modal-body p, [data-bs-theme="dark"] .modal-body span, [data-bs-theme="dark"] .modal-body div { color: #e9ecef !important; }
+[data-bs-theme="dark"] .modal-footer .btn-white, [data-bs-theme="dark"] .modal-footer .btn-light, [data-bs-theme="dark"] .btn-light { background-color: #343a40 !important; color: #f8f9fa !important; border-color: #495057 !important; }
+[data-bs-theme="dark"] .modal-footer .btn-white:hover, [data-bs-theme="dark"] .modal-footer .btn-light:hover { background-color: #495057 !important; }
+
+/* === SOLUCIÓN A LOS BORDES NEÓN EN MODO OSCURO (Sin romper los fondos) === */
+[data-bs-theme="dark"] .border-warning { border-color: #b38600 !important; border-left-color: #b38600 !important; }
+[data-bs-theme="dark"] .border-danger { border-color: var(--utalca-red) !important; border-left-color: var(--utalca-red) !important; }
+[data-bs-theme="dark"] .border-info { border-color: #0b90ab !important; border-left-color: #0b90ab !important; }
+[data-bs-theme="dark"] .border-primary { border-color: #0a58ca !important; border-left-color: #0a58ca !important; }
+[data-bs-theme="dark"] .border-success { border-color: #146c43 !important; border-left-color: #146c43 !important; }
+
+.kpi-card { transition: all 0.2s ease-in-out; cursor: pointer; text-decoration: none !important; }
+.kpi-card:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; }
+[data-bs-theme="dark"] .kpi-card:hover { box-shadow: 0 .5rem 1rem rgba(255,255,255,.05)!important; }
+
+/* --- Badges y Componentes a Medida (Sin Brillo) --- */
+
+/* Clases para los estados de tickets (Colores Profundos) */
+.badge-state {
+    padding: 0.5em 0.9em;
+    font-weight: 600;
+    font-size: 0.75rem;
+    border-radius: 50rem;
+    display: inline-block;
+}
+
+.badge-state-abierto { background-color: #21618C; color: #fff; }    /* Azul Acero Profundo */
+.badge-state-proceso { background-color: #B9770E; color: #fff; }    /* Mostaza/Ocre Maduro */
+.badge-state-resuelto { background-color: #1E7145; color: #fff; }   /* Verde Bosque Profundo */
+.badge-state-cerrado { background-color: #5A6B7C; color: #fff; }    /* Gris Pizarra */
+
+/* Iconos sin brillo (Usa esta clase en lugar de text-primary/danger) */
+.icon-deep {
+    color: #5A6B7C !important; /* Gris pizarra oscuro, elegante */
+}
+/* Íconos apagados pero elegantes */
+.icon-muted-deep {
+    color: #6c757d !important; /* Un gris neutro que no brilla */
+    opacity: 0.8;
+}

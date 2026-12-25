@@ -1,0 +1,58 @@
+{% extends 'dash/base.html' %}
+
+{% block title %}Inicio - Mesa de Ayuda{% endblock %}
+
+{% block content %}
+<div class="container px-4 py-5">
+    <div class="row text-center mb-5">
+        <div class="col-md-8 mx-auto">
+            <h1 class="fw-bold text-dark mb-3">Hola, {{ usuario_actual.nom_usuario }} </h1>
+            <p class="text-muted fs-5 mb-4">Bienvenido al portal de autoservicio. ¿En qué te podemos ayudar hoy?</p>
+            
+            <a href="{% url 'dash_usuarios' %}?abrir_modal=true" class="btn btn-primary btn-lg rounded-pill shadow-sm px-5 py-3 fw-bold" style="font-size: 1.1rem;">
+                <i class="bi bi-plus-circle-fill me-2"></i> Reportar un Problema
+            </a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center g-4 mb-4">
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm border-start border-warning border-4 p-3 d-flex flex-row align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-muted mb-1 fw-bold">Mis Solicitudes Activas</h6>
+                    <h3 class="fw-bold text-dark mb-0">{{ mis_activos }}</h3>
+                </div>
+                <i class="bi bi-clock-history fs-1 text-warning opacity-50"></i>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm border-start border-success border-4 p-3 d-flex flex-row align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-muted mb-1 fw-bold">Casos Resueltos</h6>
+                    <h3 class="fw-bold text-dark mb-0">{{ mis_historial }}</h3>
+                </div>
+                <i class="bi bi-check2-circle fs-1 text-success opacity-50"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center g-4">
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm rounded-4 h-100 p-4 text-center">
+                <i class="bi bi-ticket-detailed text-primary display-4 mb-3"></i>
+                <h5 class="fw-bold">Bandeja de Tickets</h5>
+                <p class="text-muted small mb-4">Revisa el detalle y comunícate con soporte.</p>
+                <a href="{% url 'dash_usuarios' %}" class="btn btn-outline-primary mt-auto fw-bold">Ir a mis Tickets</a>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm rounded-4 h-100 p-4 text-center">
+                <i class="bi bi-journal-text text-success display-4 mb-3"></i>
+                <h5 class="fw-bold">Base de Conocimiento</h5>
+                <p class="text-muted small mb-4">Encuentra manuales y soluciones rápidas.</p>
+                <a href="{% url 'gestion_conocimiento' %}" class="btn btn-outline-success mt-auto fw-bold">Buscar Soluciones</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

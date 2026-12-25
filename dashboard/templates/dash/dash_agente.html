@@ -1,0 +1,145 @@
+{% extends 'dash/base.html' %}
+
+{% block title %}Gestión de Tickets{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h3 class="fw-bold m-0 text-dark">Mi Trabajo</h3>
+            <p class="text-muted small m-0">Gestiona y filtra los tickets asignados y pendientes.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <form method="GET" action="" class="m-0">
+                <input type="hidden" name="filtro" value="{{ filtro_actual }}">
+                <div class="input-group shadow-sm">
+                    <button type="submit" class="btn btn-dark border-secondary-subtle z-1" title="Buscar">
+                        <i class="bi bi-search"></i>
+                    </button>
+                    <input type="text" name="q" value="{{ q }}" class="form-control border-secondary-subtle" placeholder="Buscar título o ID...">
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <a href="?filtro=global" class="card kpi-card h-100 border-0 shadow-sm border-top border-4 border-danger {% if filtro_actual == 'global' %}bg-light{% endif %}">
+                <div class="card-body text-center p-3">
+                    <h2 class="fw-bold text-dark mb-1">{{ kpi_global }}</h2>
+                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.7rem;">Todos los Tickets</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <a href="?filtro=asignados" class="card kpi-card h-100 border-0 shadow-sm border-top border-4 border-warning {% if filtro_actual == 'asignados' %}bg-light{% endif %}">
+                <div class="card-body text-center p-3">
+                    <h2 class="fw-bold text-dark mb-1">{{ kpi_asignados }}</h2>
+                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.7rem;">Asignados a mí</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <a href="?filtro=resueltos" class="card kpi-card h-100 border-0 shadow-sm border-top border-4 border-info {% if filtro_actual == 'resueltos' %}bg-light{% endif %}">
+                <div class="card-body text-center p-3">
+                    <h2 class="fw-bold text-dark mb-1">{{ kpi_resueltos }}</h2>
+                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.7rem;">Mis Resueltos</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <a href="?filtro=sin_asignar" class="card kpi-card h-100 border-0 shadow-sm border-top border-4 border-secondary {% if filtro_actual == 'sin_asignar' %}bg-light{% endif %}">
+                <div class="card-body text-center p-3">
+                    <h2 class="fw-bold text-dark mb-1">{{ kpi_sin_asignar }}</h2>
+                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.7rem;">Sin Asignar</span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+        
+        {% for ticket in tickets %}
+        <div class="col">
+            <div class="card h-100 border-secondary-subtle shadow-sm rounded-4 position-relative overflow-hidden d-flex flex-column kpi-card">
+                
+                <div class="position-absolute top-0 start-0 w-100" style="height: 4px; background-color: {% if ticket.prioridad == 'Alta' %}#dc3545{% elif ticket.prioridad == 'Media' %}#ffc107{% else %}#0d6efd{% endif %};"></div>
+
+                <div class="card-body p-4 pt-4 flex-grow-1">
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge badge-state 
+                            {% if ticket.estado_ticket == 'Abierto' %}badge-state-abierto
+                            {% elif ticket.estado_ticket == 'En Proceso' %}badge-state-proceso
+                            {% elif ticket.estado_ticket == 'Resuelto' %}badge-state-resuelto
+                            {% else %}badge-state-cerrado{% endif %}">
+                            {{ ticket.estado_ticket }}
+                        </span>
+                        <span class="fw-bold small {% if ticket.prioridad == 'Alta' %}text-danger{% elif ticket.prioridad == 'Media' %}text-warning{% else %}text-primary{% endif %}">
+                            {{ ticket.prioridad }}
+                        </span>
+                    </div>
+
+                    <h5 class="fw-bold mb-2 text-truncate" title="{{ ticket.titulo_ticket }}">
+                        <a href="{% url 'gestionar_ticket_agente' ticket.id_ticket %}" class="text-dark text-decoration-none stretched-link">
+                            {{ ticket.titulo_ticket }}
+                        </a>
+                    </h5>
+                    
+                    <p class="text-muted small mb-3 text-truncate">
+                        <i class="bi bi-diagram-3-fill me-1"></i> {{ ticket.id_servicio.categoria }} » {{ ticket.id_servicio.detalle_servicio }}
+                    </p>
+
+                    <div class="mb-3 bg-light rounded-3 p-2 border border-secondary-subtle position-relative z-2">
+                        <small class="fw-bold text-muted d-block mb-1 text-uppercase" style="font-size: 0.7rem;">Estado SLA</small>
+                        {% if ticket.estado_ticket == 'Cerrado' or ticket.estado_ticket == 'Resuelto' %}
+                            {% if ticket.cump_sla == 1 %}
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success"><i class="bi bi-check-circle-fill me-1"></i> Cumplido</span>
+                            {% elif ticket.cump_sla == 0 %}
+                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger"><i class="bi bi-x-circle-fill me-1"></i> Incumplido</span>
+                            {% else %}
+                                <span class="text-muted small"><i class="bi bi-dash-circle me-1"></i> Sin SLA medido</span>
+                            {% endif %}
+                        {% else %}
+                            {% if ticket.fe_lim_ticket %}
+                                <span class="text-dark fw-medium small"><i class="bi bi-calendar-event text-primary me-1"></i> Vence: {{ ticket.fe_lim_ticket|date:"d/m/Y H:i" }}</span>
+                            {% else %}
+                                <span class="text-muted small"><i class="bi bi-calendar-x me-1"></i> Sin fecha límite</span>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card-footer bg-transparent border-top border-secondary-subtle p-3 d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center overflow-hidden">
+                        <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center fw-bold me-2 flex-shrink-0" style="width: 35px; height: 35px; font-size: 0.9rem;">
+                            {{ ticket.id_usuario.nom_usuario|slice:":1"|upper }}
+                        </div>
+                        <div class="text-truncate">
+                            <small class="fw-bold text-dark d-block text-truncate">{{ ticket.id_usuario.nom_usuario }} {{ ticket.id_usuario.ape_usuario }}</small>
+                            <small class="text-muted" style="font-size: 0.75rem;">Hace {{ ticket.fe_ini_ticket|timesince }}</small>
+                        </div>
+                    </div>
+                    
+                    <span class="text-muted fw-bold small">#{{ ticket.id_ticket }}</span>
+                </div>
+                
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12" style="grid-column: 1 / -1; width: 100%;">
+            <div class="d-flex flex-column justify-content-center align-items-center text-center w-100 py-5">
+                <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+                <h4 class="fw-bold text-dark mt-3">Todo al día</h4>
+                <p class="text-muted">No se encontraron tickets en esta categoría.</p>
+            </div>
+        </div>
+        {% endfor %}
+        
+    </div>
+</div>
+{% endblock %}

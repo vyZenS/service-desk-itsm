@@ -1,0 +1,154 @@
+{% extends 'dash/base.html' %}
+
+{% block title %}Ticket #{{ ticket.id_ticket }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- CABECERA DEL TICKET -->
+        <div class="card shadow-sm border-0 p-4 rounded-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="fw-bold mb-0 text-dark">{{ ticket.titulo_ticket }}</h3>
+                <span class="badge badge-soft-dark fs-6 border-0">Ticket #{{ ticket.id_ticket }}</span>
+            </div>
+            <p class="text-muted fs-6 mb-4">{{ ticket.desc_ticket }}</p>
+            
+            <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-4 border border-secondary-subtle">
+                <span class="text-muted fw-bold text-uppercase small">Estado Actual:</span>
+                <span class="badge px-3 py-2 fs-6 rounded-pill
+                    {% if ticket.estado_ticket == 'Abierto' %}badge-soft-info
+                    {% elif ticket.estado_ticket == 'En Proceso' %}badge-soft-warning
+                    {% elif ticket.estado_ticket == 'Resuelto' %}badge-soft-success
+                    {% elif ticket.estado_ticket == 'Cerrado' %}badge-soft-dark
+                    {% else %}badge-soft-dark{% endif %}">
+                    {{ ticket.estado_ticket }}
+                </span>
+            </div>
+        </div>
+
+        <!-- PANEL DE CONFIRMACIÓN DE SOLUCIÓN -->
+        {% if ticket.estado_ticket == 'Resuelto' %}
+        <div class="card border border-primary-subtle shadow-sm rounded-4 mb-4 bg-white">
+            <div class="card-body p-5 text-center">
+                <h4 class="fw-bold text-dark mb-3">
+                    <i class="bi bi-patch-check-fill text-primary fs-1 d-block mb-3"></i> 
+                    ¿Se ha solucionado tu problema correctamente?
+                </h4>
+                <p class="text-muted mb-4 mx-auto" style="max-width: 600px; font-size: 1.05rem;">
+                    Por favor, confirma si el soporte entregado por nuestro equipo resolvió tu requerimiento. Si el problema persiste, puedes rechazar la solución para que sigamos ayudándote.
+                </p>
+                
+                <div class="d-flex justify-content-center gap-3">
+                    <form method="POST" action="{% url 'gestionar_ticket_usuario' ticket.id_ticket %}" class="m-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="confirmar">
+                        <button type="submit" class="btn btn-dark fw-bold px-4 py-3 shadow-sm rounded-3">
+                            <i class="bi bi-check2-circle me-2 fs-5"></i> Sí, conforme con la solución
+                        </button>
+                    </form>
+
+                    <form method="POST" action="{% url 'gestionar_ticket_usuario' ticket.id_ticket %}" class="m-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="rechazar">
+                        <button type="submit" class="btn btn-outline-danger fw-bold px-4 py-3 shadow-sm rounded-3">
+                            <i class="bi bi-x-circle me-2 fs-5"></i> No, el problema persiste
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- CAJA DE CHAT -->
+        <div class="card shadow-sm border-0 p-4 rounded-4 mb-4">
+            <h5 class="fw-bold mb-4 text-dark"><i class="bi bi-chat-dots text-primary me-2"></i> Conversación con Soporte</h5>
+
+            <div class="border border-secondary-subtle rounded-4 bg-light mb-4 d-flex flex-column" style="min-height: 400px; max-height: 60vh; overflow: hidden;">
+                
+                <div class="p-3 flex-grow-1 overflow-auto" id="caja-mensajes">
+                        {% for msg in mensajes %}
+                            <div class="mb-3 d-flex {% if msg.autor.id_usuario == usuario_actual.id_usuario %}justify-content-end{% else %}justify-content-start{% endif %}">
+                                <div class="p-3 rounded-4 shadow-sm {% if msg.autor.id_usuario == usuario_actual.id_usuario %}bg-primary text-white{% else %}bg-white border border-secondary-subtle text-dark{% endif %}" style="max-width: 75%;">
+                                    
+                                    <small class="fw-bold d-block mb-2 opacity-75">
+                                        {% if msg.autor.id_usuario == usuario_actual.id_usuario %}Tú{% else %}{{ msg.autor.nom_usuario }} (Soporte){% endif %}
+                                    </small>
+                                    
+                                    <div style="word-wrap: break-word; line-height: 1.5;">{{ msg.texto|safe }}</div>
+                                    
+                                    <small class="d-block mt-2 text-end opacity-50" style="font-size: 0.75rem;">
+                                        {{ msg.fecha_envio|date:"d M H:i" }}
+                                    </small>
+                                    
+                                    {% if msg.archivo_adjunto %}
+                                    <div class="mt-2 text-end">
+                                        <a href="{{ msg.archivo_adjunto.url }}" target="_blank" class="btn btn-sm {% if msg.autor.id_usuario == usuario_actual.id_usuario %}btn-light text-primary{% else %}btn-outline-dark{% endif %} fw-bold shadow-sm" style="font-size: 0.75rem;">
+                                            <i class="bi bi-paperclip"></i> Ver adjunto
+                                        </a>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="d-flex h-100 justify-content-center align-items-center">
+                                <div class="text-center">
+                                    <i class="bi bi-chat-square-text fs-2 text-muted mb-2 d-block"></i>
+                                    <p class="text-muted m-0">Aún no hay mensajes. Describe tu problema aquí.</p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+            </div>
+
+            {% if ticket.estado_ticket != 'Cerrado' %}
+            <form method="POST" enctype="multipart/form-data" class="d-flex gap-2 align-items-center mb-2">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="enviar_mensaje">
+
+                <input type="file" name="archivo" id="archivo_chat" class="d-none" accept=".jpg,.png,.pdf,.doc,.docx">
+
+                <label for="archivo_chat" class="btn btn-white border border-secondary-subtle text-secondary m-0 d-flex align-items-center justify-content-center shadow-sm rounded-3" style="cursor: pointer; min-width: 50px; height: 50px;" title="Adjuntar archivo">
+                    <i class="bi bi-paperclip fs-5"></i>
+                </label>
+
+                <input type="text" name="mensaje" class="form-control form-control-lg shadow-sm border-secondary-subtle bg-light" placeholder="Escribe un mensaje para el equipo de soporte..." autocomplete="off" style="height: 50px;">
+
+                <button type="submit" class="btn btn-primary d-flex align-items-center justify-content-center shadow-sm rounded-3 px-4" style="height: 50px;" title="Enviar">
+                    <span class="fw-bold d-none d-md-inline me-2">Enviar</span> <i class="bi bi-send-fill"></i>
+                </button>
+            </form>
+
+            <small id="nombre-archivo-seleccionado" class="text-success fw-bold mt-2 d-block"></small>
+            {% endif %}
+            
+            <hr class="my-4 border-secondary-subtle">
+            <div class="text-start">
+                <a href="{% url 'dash_usuarios' %}" class="btn btn-outline-dark fw-bold px-4 py-2 rounded-3"><i class="bi bi-arrow-left me-2"></i> Volver a mis tickets</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var chatBox = document.getElementById("caja-mensajes");
+        if (chatBox) {
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        var fileInput = document.getElementById('archivo_chat');
+        if (fileInput) {
+            fileInput.addEventListener('change', function() {
+                const nombreArchivo = this.files[0] ? this.files[0].name : '';
+                const contenedor = document.getElementById('nombre-archivo-seleccionado');
+                
+                if (nombreArchivo) {
+                    contenedor.innerHTML = '<i class="bi bi-file-earmark-check-fill text-primary"></i> Archivo listo para enviar: ' + nombreArchivo;
+                } else {
+                    contenedor.innerHTML = '';
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

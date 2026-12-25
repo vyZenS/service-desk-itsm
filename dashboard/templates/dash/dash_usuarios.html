@@ -1,0 +1,272 @@
+{% extends 'dash/base.html' %}
+
+{% block title %}Mis Tickets - Service Desk{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+
+    <div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h3 class="fw-bold m-0 text-dark">Mis Tickets de Soporte</h3>
+            <p class="text-muted small m-0">Consulta el estado de tus solicitudes.</p>
+        </div>
+    
+        <div class="d-flex gap-2">
+            <!-- BUSCADOR -->
+            <form method="GET" action="" class="m-0">
+                <input type="hidden" name="filtro" value="{{ filtro_actual }}">
+                <div class="input-group shadow-sm">
+                    <button type="submit" class="btn btn-dark border-secondary-subtle z-1" title="Buscar">
+                        <i class="bi bi-search"></i>
+                    </button>
+                    <input type="text" name="q" value="{{ q }}" class="form-control border-secondary-subtle" placeholder="Buscar título o ID...">
+                </div>
+            </form>
+            
+            <!-- BOTÓN CREAR TICKET -->
+            <button type="button" class="btn btn-primary fw-bold shadow-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#modalCrearTicket">
+                <i class="bi bi-plus-lg me-1"></i> Nuevo Ticket
+            </button>
+        </div>
+    </div>
+
+    <!-- TARJETAS DE FILTRO KPI -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-2">
+            <a href="?filtro=activos" class="card kpi-card h-100 border-0 shadow-sm border-top border-4 border-danger {% if filtro_actual == 'activos' %}bg-light{% endif %}">
+                <div class="card-body text-center p-3">
+                    <h2 class="fw-bold text-dark mb-1">{{ kpi_activos }}</h2>
+                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.7rem;">Activos</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-6 col-md-2">
+            <a href="?filtro=resueltos" class="card kpi-card h-100 border-0 shadow-sm border-top border-4 border-warning {% if filtro_actual == 'resueltos' %}bg-light{% endif %}">
+                <div class="card-body text-center p-3">
+                    <h2 class="fw-bold text-dark mb-1">{{ kpi_resueltos }}</h2>
+                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.7rem;">Resueltos</span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- GRILLA DE TICKETS DEL USUARIO -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mb-4">
+        
+        {% for ticket in tickets %}
+        <div class="col">
+            <div class="card h-100 border-secondary-subtle shadow-sm rounded-4 position-relative overflow-hidden d-flex flex-column kpi-card">
+                
+                <div class="position-absolute top-0 start-0 w-100" style="height: 4px; background-color: {% if ticket.prioridad == 'Alta' %}#dc3545{% elif ticket.prioridad == 'Media' %}#ffc107{% else %}#0d6efd{% endif %};"></div>
+
+                <div class="card-body p-4 pt-4 flex-grow-1">
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge badge-state
+                            {% if ticket.estado_ticket == 'Abierto' %}badge-state-abierto
+                            {% elif ticket.estado_ticket == 'En Proceso' %}badge-state-proceso
+                            {% elif ticket.estado_ticket == 'Resuelto' %}badge-state-resuelto
+                            {% else %}badge-state-cerrado{% endif %}">
+                            {{ ticket.estado_ticket }}
+                        </span>
+                        <span class="fw-bold small {% if ticket.prioridad == 'Alta' %}text-danger{% elif ticket.prioridad == 'Media' %}text-warning{% else %}text-primary{% endif %}">
+                            {{ ticket.prioridad }}
+                        </span>
+                    </div>
+
+                    <!-- Enlace clickeable para abrir el chat del ticket (Asegúrate que gestione_ticket_usuario sea la URL correcta) -->
+                    <h5 class="fw-bold mb-2 text-truncate" title="{{ ticket.titulo_ticket }}">
+                        <a href="{% url 'gestionar_ticket_usuario' ticket.id_ticket %}" class="text-dark text-decoration-none stretched-link">
+                            {{ ticket.titulo_ticket }}
+                        </a>
+                    </h5>
+                    
+                    <p class="text-muted small mb-3 text-truncate">
+                        <i class="bi bi-diagram-3-fill me-1"></i> {{ ticket.id_servicio.categoria }} » {{ ticket.id_servicio.detalle_servicio }}
+                    </p>
+                </div>
+
+                <div class="card-footer bg-transparent border-top border-secondary-subtle p-3 d-flex justify-content-between align-items-center">
+                    <small class="text-muted fw-bold">Creado: {{ ticket.fe_ini_ticket|date:"d/m/Y" }}</small>
+                    <span class="text-muted fw-bold small">#{{ ticket.id_ticket }}</span>
+                </div>
+                
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+                <h4 class="fw-bold text-dark mt-3">Sin solicitudes</h4>
+                <p class="text-muted">No tienes tickets en este estado.</p>
+            </div>
+        </div>
+        {% endfor %}
+        
+    </div>
+
+<!-- MODAL CREAR TICKET (Lo dejamos tal cual estaba) -->
+<div class="modal fade" id="modalCrearTicket" tabindex="-1" aria-labelledby="modalCrearTicketLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+            
+            <div class="modal-header bg-dark text-white p-4 border-0">
+                <div>
+                    <h4 class="modal-title fw-bold mb-1" id="modalCrearTicketLabel">Crear Nuevo Ticket de Soporte</h4>
+                    <p class="mb-0 text-white-50 small">Completa el formulario y nuestro equipo te atenderá a la brevedad.</p>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-4 p-md-5 bg-white">
+                <form action="{% url 'crear_ticket' %}" method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-secondary">Asunto / Título</label>
+                        <input type="text" name="titulo" class="form-control form-control-lg bg-light border-secondary-subtle" placeholder="Ej: No puedo entrar a SAP, Impresora sin tóner..." required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-secondary">1. ¿Con qué área necesitas ayuda?</label>
+                        <select id="select-categoria" class="form-select form-select-lg bg-light border-secondary-subtle" required>
+                            <option value="" selected disabled>Selecciona la categoría...</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-secondary">2. ¿Qué equipo o sistema es?</label>
+                        <select id="select-subcategoria" class="form-select form-select-lg bg-light border-secondary-subtle" disabled required>
+                            <option value="" selected disabled>Primero selecciona una categoría...</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-secondary">3. ¿Cuál es el problema exacto?</label>
+                        <select id="select-servicio" name="servicio" class="form-select form-select-lg bg-light border-secondary-subtle" disabled required>
+                            <option value="" selected disabled>Primero selecciona un equipo/sistema...</option>
+                        </select>
+                        <div class="form-text mt-2"><small class="text-muted">El nivel de urgencia y SLA se calcularán automáticamente según tu selección final.</small></div>
+                    </div>
+
+                    <div class="mb-4 d-none p-4 bg-light border border-secondary-subtle rounded-4" id="seccion-activos">
+                        <label class="form-label text-dark fw-bold mb-1"><i class="bi bi-pc-display text-primary me-1"></i> Identificación de Equipo Físico</label>
+                        <p class="small text-muted mb-3">Como es un problema físico o de instalación, selecciona tu equipo afectado (Opcional):</p>
+                        <select name="activo" class="form-select border-secondary-subtle">
+                            <option value="" selected>No es ninguno de mis equipos asignados...</option>
+                            {% for a in mis_activos %}
+                            <option value="{{ a.id_activo }}" {% if a.estado_activo == 'Obsoleto' %}disabled{% endif %}>
+                            {{ a.marca_activo }} {{ a.modelo_activo }} ({{ a.serial_activo }})
+                            {% if a.estado_activo == 'Obsoleto' %} - [EQUIPO OBSOLETO]{% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-secondary">Descripción del problema</label>
+                        <textarea name="descripcion" class="form-control form-control-lg bg-light border-secondary-subtle" rows="5" placeholder="Proporciona todos los detalles que consideres necesarios..." required></textarea>
+                    </div>
+
+                    <hr class="my-4 border-secondary-subtle">
+                    
+                    <div class="d-flex justify-content-end gap-3">
+                        <button type="button" class="btn btn-outline-dark fw-bold px-4" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary fw-bold px-4">Enviar Ticket</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<script>
+    const catalogoData = {{ catalogo_json|safe }};
+  
+    const selectCat = document.getElementById('select-categoria');
+    const selectSub = document.getElementById('select-subcategoria');
+    const selectServ = document.getElementById('select-servicio');
+    const seccionActivos = document.getElementById('seccion-activos');
+  
+    const categoriasUnicas = [...new Set(catalogoData.map(item => item.categoria))];
+    categoriasUnicas.forEach(cat => {
+        selectCat.add(new Option(cat, cat));
+    });
+  
+    selectCat.addEventListener('change', function() {
+        const catSeleccionada = this.value;
+  
+        selectSub.innerHTML = '<option value="" selected disabled>Selecciona el sistema/equipo...</option>';
+        selectServ.innerHTML = '<option value="" selected disabled>Primero selecciona un sistema/equipo...</option>';
+        selectSub.disabled = false;
+        selectServ.disabled = true;
+  
+        if (catSeleccionada.toLowerCase() === 'hardware') {
+            seccionActivos.classList.remove('d-none');
+        } else {
+            seccionActivos.classList.add('d-none');
+        }
+  
+        const subFiltradas = catalogoData.filter(item => item.categoria === catSeleccionada);
+        const subUnicas = [...new Set(subFiltradas.map(item => item.subcategoria))];
+  
+        subUnicas.forEach(sub => {
+            selectSub.add(new Option(sub, sub));
+        });
+    });
+  
+    selectSub.addEventListener('change', function() {
+        const catSeleccionada = selectCat.value;
+        const subSeleccionada = this.value;
+  
+        selectServ.innerHTML = '<option value="" selected disabled>¿Cuál es el problema exacto?</option>';
+        selectServ.disabled = false;
+  
+        const serviciosFinales = catalogoData.filter(item =>
+            item.categoria === catSeleccionada && item.subcategoria === subSeleccionada
+        );
+  
+        serviciosFinales.forEach(serv => {
+            selectServ.add(new Option(serv.detalle_servicio, serv.id_servicio));
+        });
+    });
+  
+    selectServ.addEventListener('change', function() {
+        const textoServicio = this.options[this.selectedIndex].text.toLowerCase();
+        if (textoServicio.includes('instalación') || textoServicio.includes('instalar')) {
+            seccionActivos.classList.remove('d-none');
+        }
+    });
+
+    // --- AUTO-ABRIR MODAL (Desde Home o Activos) ---
+    document.addEventListener("DOMContentLoaded", function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const idActivoReportar = urlParams.get('reportar_activo');
+        const abrirModal = urlParams.get('abrir_modal');
+
+        // Si viene CUALQUIERA de los dos parámetros, abrimos el modal
+        if (idActivoReportar || abrirModal) {
+            const modalElement = document.getElementById('modalCrearTicket');
+            const modalInstancia = new bootstrap.Modal(modalElement);
+            modalInstancia.show();
+
+            // Si además viene específicamente desde un Activo, hacemos la lógica extra
+            if (idActivoReportar) {
+                seccionActivos.classList.remove('d-none');
+                const selectActivoFisico = document.querySelector('select[name="activo"]');
+                if (selectActivoFisico) {
+                    selectActivoFisico.value = idActivoReportar;
+                }
+                const inputTitulo = document.querySelector('input[name="titulo"]');
+                if (inputTitulo && inputTitulo.value === '') {
+                    inputTitulo.value = "Problema con mi equipo asignado";
+                }
+            }
+        }
+    });
+    
+</script>
+{% endblock %}

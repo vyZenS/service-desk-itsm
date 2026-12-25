@@ -1,0 +1,322 @@
+{% extends 'dash/base.html' %}
+
+{% block title %}Gestión de Activos - Service Desk{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+
+    <div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h3 class="fw-bold m-0 text-dark"><i class="bi bi-pc-display text-primary me-2"></i> Gestión de Inventario</h3>
+            <p class="text-muted small m-0">Administra los equipos, licencias y su ciclo de vida.</p>
+        </div>
+    
+        <div class="d-flex gap-2">
+            <form method="GET" action="" class="m-0 d-flex gap-2">
+                <input type="hidden" name="estado" value="{{ estado_filtro }}">
+                <div class="input-group shadow-sm">
+                    <button type="submit" class="btn btn-dark border-secondary-subtle z-1" title="Buscar">
+                        <i class="bi bi-search"></i>
+                    </button>
+                    <input type="text" name="q" value="{{ q }}" class="form-control border-secondary-subtle" placeholder="Buscar serial o modelo...">
+                </div>
+            </form>
+            
+            <button type="button" class="btn btn-primary fw-bold shadow-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#modalActivo">
+                <i class="bi bi-plus-lg me-1"></i> Nuevo Activo
+            </button>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <a href="?estado=Operativo" class="card kpi-card h-100 border-0 shadow-sm border-top border-4 border-success text-decoration-none {% if estado_filtro == 'Operativo' %}bg-light{% endif %}">
+                <div class="card-body text-center p-3">
+                    <h2 class="fw-bold text-dark mb-1">{{ kpi_operativos }}</h2>
+                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.7rem;">Operativos</span>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="?estado=En Mantención" class="card kpi-card h-100 border-0 shadow-sm border-top border-4 border-warning text-decoration-none {% if estado_filtro == 'En Mantención' %}bg-light{% endif %}">
+                <div class="card-body text-center p-3">
+                    <h2 class="fw-bold text-dark mb-1">{{ kpi_mantencion }}</h2>
+                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.7rem;">En Mantención</span>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="?estado=En bodega" class="card kpi-card h-100 border-0 shadow-sm border-top border-4 border-info text-decoration-none {% if estado_filtro == 'En bodega' %}bg-light{% endif %}">
+                <div class="card-body text-center p-3">
+                    <h2 class="fw-bold text-dark mb-1">{{ kpi_bodega }}</h2>
+                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.7rem;">En Bodega</span>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="?estado=Obsoleto" class="card kpi-card h-100 border-0 shadow-sm border-top border-4 border-danger text-decoration-none {% if estado_filtro == 'Obsoleto' %}bg-light{% endif %}">
+                <div class="card-body text-center p-3">
+                    <h2 class="fw-bold text-dark mb-1">{{ kpi_obsoletos }}</h2>
+                    <span class="text-muted small fw-bold text-uppercase" style="font-size: 0.7rem;">Obsoletos</span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-secondary small">
+                    <tr>
+                        <th class="px-4">ID / Serial</th>
+                        <th>Equipo</th>
+                        <th>Categoría</th>
+                        <th>Responsable</th>
+                        <th>Estado</th>
+                        <th class="text-end px-4">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for activo in activos %}
+                    <tr>
+                        <td class="px-4">
+                            <span class="fw-bold d-block text-dark">#{{ activo.id_activo }}</span>
+                            <span class="text-muted small">{{ activo.serial_activo|default:"Sin serial" }}</span>
+                        </td>
+                        <td>
+                            <span class="d-block fw-bold text-dark">{{ activo.marca_activo }} {{ activo.modelo_activo }}</span>
+                        </td>
+                        <td>
+                            <span class="d-block text-dark">{{ activo.cate_activo|default:"N/A" }}</span>
+                            <span class="text-muted small">{{ activo.subcate_activo|default:"" }}</span>
+                        </td>
+                        <td>
+                            {% if activo.id_usuario_resp %}
+                                <span class="fw-medium text-dark"><i class="bi bi-person text-secondary me-1"></i>{{ activo.id_usuario_resp.nom_usuario }} {{ activo.id_usuario_resp.ape_usuario }}</span>
+                            {% else %}
+                                <span class="text-muted fst-italic">Sin asignar</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge rounded-pill px-3 py-2 fw-semibold
+                                {% if activo.estado_activo == 'Operativo' %}bg-success
+                                {% elif activo.estado_activo == 'En Mantención' %}bg-warning text-dark
+                                {% elif activo.estado_activo == 'En bodega' %}bg-info text-dark
+                                {% else %}bg-danger{% endif %}">
+                                {{ activo.estado_activo }}
+                            </span>
+
+                            {% if activo.estado_activo == 'Obsoleto' %}
+                                <div class="mt-1">
+                                    <small class="text-muted" style="font-size: 0.75rem;">
+                                        <i class="bi bi-calendar-x me-1"></i>{{ activo.fec_obsolescencia | date:"d/m/Y" }}
+                                    </small>
+                                </div>
+                            {% endif %}
+                        </td>
+                        <td class="text-end px-4">
+                            <button type="button" class="btn btn-sm btn-outline-secondary me-1" data-bs-toggle="modal" data-bs-target="#modalEditar{{ activo.id_activo }}" title="Editar">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            
+                            <form action="{% url 'dar_baja_activo' activo.id_activo %}" method="POST" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Dar de baja (Obsoleto)" onclick="return confirm('¿Estás seguro que deseas marcar este activo como Obsoleto?');">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+
+                            <div class="modal fade text-start" id="modalEditar{{ activo.id_activo }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered modal-lg">
+                                    <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+                                        
+                                        <div class="modal-header bg-dark text-white p-4 border-0">
+                                            <div>
+                                                <h4 class="modal-title fw-bold mb-1">Editar Activo #{{ activo.id_activo }}</h4>
+                                                <p class="mb-0 text-white-50 small">Modifica los detalles del equipo en el inventario.</p>
+                                            </div>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+
+                                        <div class="modal-body p-4 p-md-5 bg-white text-start">
+                                            <form action="{% url 'editar_activo' activo.id_activo %}" method="POST">
+                                                {% csrf_token %}
+                                                
+                                                <div class="row g-4 mb-4">
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary">Número de Serial</label>
+                                                        <input type="text" name="serial_activo" value="{{ activo.serial_activo|default:'' }}" class="form-control form-control-lg bg-light border-secondary-subtle" required>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary">Estado</label>
+                                                        <select name="estado_activo" class="form-select form-select-lg bg-light border-secondary-subtle" required>
+                                                            <option value="Operativo" {% if activo.estado_activo == 'Operativo' %}selected{% endif %}>Operativo</option>
+                                                            <option value="En bodega" {% if activo.estado_activo == 'En bodega' %}selected{% endif %}>En bodega</option>
+                                                            <option value="En Mantención" {% if activo.estado_activo == 'En Mantención' %}selected{% endif %}>En Mantención</option>
+                                                            <option value="Obsoleto" {% if activo.estado_activo == 'Obsoleto' %}selected{% endif %}>Obsoleto</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="row g-4 mb-4">
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary">Marca</label>
+                                                        <input type="text" name="marca_activo" value="{{ activo.marca_activo|default:'' }}" class="form-control form-control-lg bg-light border-secondary-subtle">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary">Modelo</label>
+                                                        <input type="text" name="modelo_activo" value="{{ activo.modelo_activo|default:'' }}" class="form-control form-control-lg bg-light border-secondary-subtle">
+                                                    </div>
+                                                </div>
+
+                                                <div class="row g-4 mb-4">
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary">Categoría</label>
+                                                        <input type="text" name="cate_activo" value="{{ activo.cate_activo|default:'' }}" class="form-control form-control-lg bg-light border-secondary-subtle">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary">Subcategoría</label>
+                                                        <input type="text" name="subcate_activo" class="form-control form-control-lg bg-light border-secondary-subtle" placeholder="Ej: Laptop, Monitor..." value="{{ activo.subcate_activo|default_if_none:'' }}">
+                                                    </div>
+                                                </div>
+
+                                                <div class="row g-4 mb-4">
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary">Fecha de Compra</label>
+                                                        <input type="date" name="fec_compra" value="{{ activo.fec_compra|date:'Y-m-d' }}" class="form-control form-control-lg bg-light border-secondary-subtle">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary">Responsable (Opcional)</label>
+                                                        <select name="id_usuario_resp" class="form-select form-select-lg bg-light border-secondary-subtle">
+                                                            <option value="">Sin asignar (En bodega / Libre)</option>
+                                                            {% for u in usuarios_lista %}
+                                                                <option value="{{ u.id_usuario }}" {% if activo.id_usuario_resp and activo.id_usuario_resp.id_usuario == u.id_usuario %}selected{% endif %}>
+                                                                    {{ u.nom_usuario }} {{ u.ape_usuario }}
+                                                                </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="mb-4">
+                                                    <label class="form-label fw-bold text-secondary">Descripción / Detalles adicionales</label>
+                                                    <textarea name="desc_activo" class="form-control form-control-lg bg-light border-secondary-subtle" rows="3">{{ activo.desc_activo|default:'' }}</textarea>
+                                                </div>
+
+                                                <hr class="my-4 border-secondary-subtle">
+                                                
+                                                <div class="d-flex justify-content-end gap-3">
+                                                    <button type="button" class="btn btn-outline-dark fw-bold px-4" data-bs-dismiss="modal">Cancelar</button>
+                                                    <button type="submit" class="btn btn-primary fw-bold px-4">Actualizar Activo</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
+                            <h5 class="fw-bold text-dark">No se encontraron activos</h5>
+                            <p>Intenta ajustar los filtros de búsqueda.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<div class="modal fade" id="modalActivo" tabindex="-1" aria-labelledby="modalActivoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+            
+            <div class="modal-header bg-dark text-white p-4 border-0">
+                <div>
+                    <h4 class="modal-title fw-bold mb-1" id="modalActivoLabel">Registrar Nuevo Activo</h4>
+                    <p class="mb-0 text-white-50 small">Ingresa los detalles del equipo o licencia al inventario.</p>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-4 p-md-5 bg-white">
+                <form action="{% url 'crear_activo' %}" method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary">Número de Serial</label>
+                            <input type="text" name="serial_activo" class="form-control form-control-lg bg-light border-secondary-subtle" placeholder="Ej: SN-123456789" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary">Estado Inicial</label>
+                            <select name="estado_activo" class="form-select form-select-lg bg-light border-secondary-subtle" required>
+                                <option value="Operativo">Operativo</option>
+                                <option value="En bodega" selected>En bodega</option>
+                                <option value="En Mantención">En Mantención</option>
+                                <option value="Obsoleto">Obsoleto</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary">Marca</label>
+                            <input type="text" name="marca_activo" class="form-control form-control-lg bg-light border-secondary-subtle" placeholder="Ej: Dell, HP, Lenovo...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary">Modelo</label>
+                            <input type="text" name="modelo_activo" class="form-control form-control-lg bg-light border-secondary-subtle" placeholder="Ej: Latitude 5420...">
+                        </div>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary">Categoría</label>
+                            <input type="text" name="cate_activo" class="form-control form-control-lg bg-light border-secondary-subtle" placeholder="Ej: Hardware, Software...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary">Subcategoría</label>
+                            <input type="text" name="subcate_activo" class="form-control form-control-lg bg-light border-secondary-subtle" placeholder="Ej: Laptop, Monitor, Licencia...">
+                        </div>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary">Fecha de Compra</label>
+                            <input type="date" name="fec_compra" class="form-control form-control-lg bg-light border-secondary-subtle">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary">Responsable (Opcional)</label>
+                            <select name="id_usuario_resp" class="form-select form-select-lg bg-light border-secondary-subtle">
+                                <option value="" selected>Sin asignar (En bodega / Libre)</option>
+                                {% for u in usuarios_lista %}
+                                    <option value="{{ u.id_usuario}}">{{ u.nom_usuario }} {{ u.ape_usuario }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-secondary">Descripción / Detalles adicionales</label>
+                        <textarea name="desc_activo" class="form-control form-control-lg bg-light border-secondary-subtle" rows="3" placeholder="Características técnicas, ubicación física, RAM, almacenamiento, etc."></textarea>
+                    </div>
+
+                    <hr class="my-4 border-secondary-subtle">
+                    
+                    <div class="d-flex justify-content-end gap-3">
+                        <button type="button" class="btn btn-outline-dark fw-bold px-4" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary fw-bold px-4">Guardar Activo</button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

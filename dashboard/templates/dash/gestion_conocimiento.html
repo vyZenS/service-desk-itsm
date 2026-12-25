@@ -1,0 +1,243 @@
+{% extends 'dash/base.html' %}
+
+{% block title %}Base de Conocimiento{% endblock %}
+
+{% block content %}
+<style>
+    .article-card { transition: transform 0.2s; cursor: pointer; }
+    .article-card:hover { transform: translateY(-3px); box-shadow: 0 4px 15px rgba(0,0,0,0.08) !important; }
+    .borrador-card { border-left: 4px solid #d97706 !important; } 
+</style>
+
+<div class="px-4 py-2">
+    <div class="row mb-4 align-items-center">
+        <div class="col">
+            <h3 class="fw-bold m-0 text-dark"><i class="bi bi-journal-text text-primary me-2"></i> Base de Conocimiento</h3>
+            <p class="text-muted small m-0">Busca soluciones rápidas a problemas comunes o añade nuevos manuales.</p>
+        </div>
+    
+        {% if request.session.tipo_usuario == 'Agente' %}
+        <div class="col-auto">
+            <button class="btn btn-primary fw-bold shadow-sm px-4" data-bs-toggle="modal" data-bs-target="#addArticleModal" style="height: 33px; font-size: 1.05rem;">
+                <i class="bi bi-plus-lg me-1"></i> Nuevo Artículo
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8 mx-auto">
+        <div class="input-group input-group-lg shadow-sm rounded-4 overflow-hidden border border-secondary-subtle">
+            <span class="input-group-text bg-white border-0 text-muted"><i class="bi bi-search"></i></span>
+            <input type="text" id="searchBar" class="form-control border-0 bg-white fs-6 ps-2" placeholder="Buscar por palabra clave...">
+        </div>
+    </div>
+</div>
+
+<div class="row" id="articlesContainer">
+    {% for articulo in articulos %}
+    <div class="col-md-6 mb-4 article-item" data-title="{{ articulo.titulo_articulo|lower }}" data-content="{{ articulo.conten_articulo|lower }}">
+        
+        <div class="card h-100 article-card border-0 shadow-sm rounded-4 {% if articulo.estado_articulo == 'Borrador' %}borrador-card{% endif %}" 
+             data-bs-toggle="modal" data-bs-target="#modalLeerArticulo"
+             data-id="{{ articulo.id_articulo }}"
+             data-estado="{{ articulo.estado_articulo }}"
+             onclick="cargarArticulo(this)">
+             
+            <div class="card-body p-4">
+                {% if articulo.estado_articulo == 'Borrador' %}
+                    <span class="badge badge-soft-warning mb-3 px-2 py-1"><i class="bi bi-pencil-square"></i> Artículo Interno</span>
+                {% endif %}
+
+                <span class="badge bg-primary bg-opacity-10 text-primary mb-3 cat-text border border-primary-subtle px-2 py-1">{{ articulo.cate_articulo }}</span>
+                {% if articulo.subcate_articulo %}
+                    <span class="badge bg-secondary bg-opacity-10 text-secondary mb-3 subcat-text border border-secondary-subtle px-2 py-1">{{ articulo.subcate_articulo }}</span>
+                {% endif %}
+                
+                <h5 class="fw-bold text-dark mb-2 title-text">{{ articulo.titulo_articulo }}</h5>
+                <p class="text-muted small text-truncate mb-0">{{ articulo.conten_articulo }}</p>
+                
+                <div class="d-none full-content">{{ articulo.conten_articulo|linebreaksbr }}</div>
+                <div class="d-none full-author">{{ articulo.id_tecnico_creador.nom_usuario }} {{ articulo.id_tecnico_creador.ape_usuario }}</div>
+                <div class="d-none full-date">{{ articulo.fecha_articulo|date:"d/m/Y" }}</div>
+            </div>
+            
+            <div class="card-footer bg-transparent border-0 text-end pb-3 pe-4">
+                <small class="text-primary fw-bold">Leer artículo <i class="bi bi-arrow-right"></i></small>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <i class="bi bi-journal-x fs-1 text-muted d-block mb-3 opacity-50"></i>
+        <p class="text-muted fs-5 fw-medium">Aún no hay artículos publicados en la base de datos.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="modal fade" id="addArticleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-dark text-white border-0 p-4">
+                <h5 class="modal-title fw-bold">Crear Nuevo Artículo</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 p-md-5 bg-white">
+                <form method="POST" action="{% url 'gestion_conocimiento' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="crear_articulo">
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-secondary">Título del Artículo</label>
+                        <input type="text" name="titulo" class="form-control form-control-lg bg-light border-secondary-subtle" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-secondary">Servicio del Catálogo</label>
+                        <select name="servicio_asociado" class="form-select form-select-lg bg-light border-secondary-subtle" required>
+                            <option value="" selected disabled>Selecciona el servicio afectado...</option>
+                            {% regroup servicios_catalogo by categoria as catalogo_agrupado %}
+                            {% for categoria in catalogo_agrupado %}
+                                <optgroup label="{{ categoria.grouper }}">
+                                    {% for s in categoria.list %}
+                                        <option value="{{ s.id_servicio }}">{{ s.subcategoria }} - {{ s.detalle_servicio }}</option>
+                                    {% endfor %}
+                                </optgroup>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-secondary">Sistema o Aplicación Afectada</label>
+                        <input type="text" name="sistema_afectado" class="form-control form-control-lg bg-light border-secondary-subtle" placeholder="Ej: Educandus, SAP..." required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-secondary">Contenido / Solución</label>
+                        <textarea name="contenido" class="form-control form-control-lg bg-light border-secondary-subtle" rows="6" required></textarea>
+                    </div>
+                    
+                    <div class="text-end mt-4 d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-light fw-bold text-secondary px-4" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" name="estado_articulo" value="Borrador" class="btn btn-outline-dark fw-bold px-4">Ocultar a Usuarios</button>
+                        <button type="submit" name="estado_articulo" value="Publicado" class="btn btn-primary fw-bold px-4">Publicar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalLeerArticulo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-white border-bottom border-secondary-subtle p-4 pb-3">
+                <div class="w-100">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div id="leer-badges" class="d-flex gap-2"></div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <h4 class="modal-title fw-bold text-dark mb-1" id="leer-titulo"></h4>
+                    <p class="text-muted small m-0">Publicado por <span id="leer-autor" class="fw-bold"></span> | <span id="leer-fecha"></span></p>
+                </div>
+            </div>
+            <div class="modal-body p-4 p-md-5 bg-light">
+                <div id="leer-contenido" class="fs-6" style="line-height: 1.8; color: #495057;"></div>
+            </div>
+            <div class="modal-footer border-top border-secondary-subtle bg-white p-4 justify-content-between">
+                <div class="d-flex gap-2">
+                    {% if request.session.tipo_usuario == 'Agente' %}
+                    <form method="POST" action="{% url 'gestion_conocimiento' %}" id="form-estado" class="m-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="cambiar_estado">
+                        <input type="hidden" name="id_articulo" id="input-id-articulo">
+                        <input type="hidden" name="nuevo_estado" id="input-nuevo-estado">
+                        <button type="submit" class="btn fw-bold shadow-sm px-4" id="btn-cambiar-estado"></button>
+                    </form>
+                    <form method="POST" action="{% url 'gestion_conocimiento' %}" class="m-0" onsubmit="return confirm('¿Eliminar?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="eliminar_articulo">
+                        <input type="hidden" name="id_articulo" id="input-id-eliminar">
+                        <button type="submit" class="btn btn-outline-danger fw-bold shadow-sm px-4"><i class="bi bi-trash3"></i> Eliminar</button>
+                    </form>
+                    {% endif %}
+                </div>
+                <button type="button" class="btn btn-light fw-bold text-secondary px-4" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. Buscador en tiempo real 
+    document.getElementById('searchBar').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const articles = document.querySelectorAll('.article-item');
+        articles.forEach(article => {
+            const title = article.getAttribute('data-title') || '';
+            const content = article.getAttribute('data-content') || '';
+            article.style.display = (title.includes(searchTerm) || content.includes(searchTerm)) ? 'block' : 'none';
+        });
+    });
+
+    // 2. Función para cargar datos al modal 
+    function cargarArticulo(elemento) {
+        document.getElementById('leer-titulo').innerText = elemento.querySelector('.title-text').innerText;
+        document.getElementById('leer-contenido').innerHTML = elemento.querySelector('.full-content').innerHTML;
+        document.getElementById('leer-autor').innerText = elemento.querySelector('.full-author').innerText;
+        document.getElementById('leer-fecha').innerText = elemento.querySelector('.full-date').innerText;
+        
+        const cat = elemento.querySelector('.cat-text').innerText;
+        const subcatElem = elemento.querySelector('.subcat-text');
+        let badgesHtml = `<span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-2 py-1">${cat}</span>`;
+        if (subcatElem) badgesHtml += `<span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle px-2 py-1">${subcatElem.innerText}</span>`;
+        document.getElementById('leer-badges').innerHTML = badgesHtml;
+
+        const inputId = document.getElementById('input-id-articulo');
+        const inputIdEliminar = document.getElementById('input-id-eliminar');
+        
+        if (inputId) {
+            const idArticulo = elemento.getAttribute('data-id');
+            const estadoActual = elemento.getAttribute('data-estado');
+            inputId.value = idArticulo;
+            if (inputIdEliminar) inputIdEliminar.value = idArticulo;
+            
+            const btnEstado = document.getElementById('btn-cambiar-estado');
+            const inputNuevoEstado = document.getElementById('input-nuevo-estado');
+            
+            if (estadoActual === 'Borrador') {
+                btnEstado.className = 'btn btn-dark fw-bold px-4';
+                btnEstado.innerHTML = '<i class="bi bi-send-check me-1"></i> Publicar';
+                inputNuevoEstado.value = 'Publicado';
+            } else {
+                btnEstado.className = 'btn btn-outline-dark fw-bold px-4';
+                btnEstado.innerHTML = '<i class="bi bi-archive me-1"></i> Revertir a Vista Interna';
+                inputNuevoEstado.value = 'Borrador';
+            }
+        }
+    }
+
+    // AUTO-ABRIR MODAL DESDE URL 
+    document.addEventListener("DOMContentLoaded", function() {
+        // Leemos la URL buscando el parámetro ?leer_articulo=ID
+        const urlParams = new URLSearchParams(window.location.search);
+        const idArticuloAbrir = urlParams.get('leer_articulo');
+
+        if (idArticuloAbrir) {
+            // Buscamos la tarjeta del artículo que tenga ese ID
+            const tarjetaArticulo = document.querySelector(`.article-card[data-id="${idArticuloAbrir}"]`);
+            
+            if (tarjetaArticulo) {
+                // 1. Cargamos los datos simulando que hicimos clic en la tarjeta
+                cargarArticulo(tarjetaArticulo);
+                
+                // 2. Disparamos el modal usando Bootstrap
+                const modalElement = document.getElementById('modalLeerArticulo');
+                const modalInstancia = new bootstrap.Modal(modalElement);
+                modalInstancia.show();
+            }
+        }
+    });
+</script>
+{% endblock %}
