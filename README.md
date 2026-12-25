@@ -6,19 +6,6 @@ Permite gestionar el ciclo de vida completo de incidentes y requerimientos, cont
 
 ---
 
-## Capturas de pantalla
-
-### Dashboard de Agente (KPIs, Prioridades y SLA)
-![Dashboard de Agente](./docs/screenshots/dashboard.png)
-
-### Gestión de Tickets
-![Gestión de Tickets](./docs/screenshots/tickets.png)
-
-### Inventario y Ciclo de Vida de Activos TI
-![Gestión de Activos TI](./docs/screenshots/assets.png)
-
----
-
 ## Funcionalidades principales
 
 - **Flujos por rol:** vistas y paneles diferenciados para **Agentes de Soporte** y **Usuarios finales** (funcionarios / académicos).
